@@ -16,7 +16,7 @@ const LOJA = {
   cnpj: "",             // ex.: "00.000.000/0001-00"
   endereco: "",         // endereço físico completo, com cidade, UF e CEP
   email: "",            // e-mail de atendimento (também usado para pedidos de privacidade)
-  whatsapp: "",         // ex.: "(47) 90000-0000"
+  whatsapp: "(47) 9918-1655", // aparece no rodapé, nas páginas legais e no botão verde do canto
   horario: "",          // ex.: "Segunda a sexta, das 8h às 18h"
 
   // Data da última revisão das páginas legais (atualize quando mudar o texto)

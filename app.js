@@ -426,6 +426,14 @@
   const d = x => (x ? esc(x) : "a informar");
   $("#dadosEmpresa").innerHTML = `<p><strong>${esc(LOJA.nomeFantasia)}</strong> · Nome empresarial: ${d(LOJA.razaoSocial)} · CNPJ: ${d(LOJA.cnpj)} · Endereço: ${d(LOJA.endereco)} · E-mail: ${LOJA.email ? `<a href="mailto:${esc(LOJA.email)}">${esc(LOJA.email)}</a>` : "a informar"}${LOJA.whatsapp ? ` · WhatsApp: ${esc(LOJA.whatsapp)}` : ""}</p>`;
   if (!LOJA.ativa) $("#avisoTestes").hidden = false;
+  // Botão do WhatsApp (igual aos outros sites): só aparece se o número estiver no config.js
+  const zapNum = (LOJA.whatsapp || "").replace(/\D/g, "");
+  if (zapNum) {
+    const zap = $("#zap");
+    zap.href = `https://wa.me/55${zapNum}?text=${encodeURIComponent(`Olá, ${LOJA.nomeFantasia}! Vim pelo site.`)}`;
+    zap.setAttribute("aria-label", `Falar no WhatsApp: ${LOJA.whatsapp} (abre em nova aba)`);
+    zap.hidden = false;
+  }
   $("#searchForm").onsubmit = e => { e.preventDefault(); const q = $("#searchInput").value.trim(); location.hash = q ? "#/busca/" + encodeURIComponent(q) : "#/todos"; };
   window.addEventListener("hashchange", rota);
   contar(); rota();

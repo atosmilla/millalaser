@@ -59,6 +59,7 @@ function paginaLegal(chave) {
         <li><strong>Transportadora ou serviço de entrega</strong>, apenas nome, telefone e endereço, quando houver envio.</li>
         <li><strong>Contabilidade e autoridades públicas</strong>, quando a lei exigir.</li>
       </ul>
+      <p><strong>WhatsApp:</strong> o botão de WhatsApp do site é apenas um link. Nada é enviado ao WhatsApp enquanto você navega. Se você clicar e conversar conosco por lá, a conversa também segue as regras de privacidade do WhatsApp (Meta).</p>
 
       <h2>5. Transferência internacional</h2>
       <p>Por causa da hospedagem no GitHub, dados técnicos de acesso (como o endereço IP) podem ser tratados nos Estados Unidos. Essa transferência é feita nas hipóteses permitidas pelo art. 33 da LGPD.</p>
@@ -168,7 +169,7 @@ function paginaLegal(chave) {
       <ul>
         <li>Nenhuma ferramenta de estatística de visitas (analytics).</li>
         <li>Nenhum cookie de publicidade, de redes sociais ou de rastreamento.</li>
-        <li>Nenhum conteúdo de terceiros embutido (vídeos, mapas, fontes ou botões de redes sociais carregados de outros sites).</li>
+        <li>Nenhum conteúdo de terceiros embutido (vídeos, mapas, fontes ou botões de redes sociais carregados de outros sites). O botão de WhatsApp é um link simples: só abre o WhatsApp se você clicar.</li>
       </ul>
       <p>A hospedagem (GitHub Pages) recebe o endereço IP de quem acessa para entregar as páginas, como acontece em qualquer site, mas não coloca cookies no seu navegador por meio deste site. Veja a <a href="#/privacidade">Política de Privacidade</a>.</p>
 
