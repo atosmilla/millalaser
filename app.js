@@ -12,7 +12,11 @@
   try { carrinho = JSON.parse(localStorage.getItem("millaCarrinho") || "[]"); } catch (e) { carrinho = []; }
   carrinho = carrinho.filter(i => prod(i.id));
   const salvar = () => { try { localStorage.setItem("millaCarrinho", JSON.stringify(carrinho)); } catch (e) {} contar(); };
-  const contar = () => { $("#cartCount").textContent = carrinho.reduce((s, i) => s + i.qtd, 0); };
+  const contar = () => {
+    const n = carrinho.reduce((s, i) => s + i.qtd, 0);
+    $("#cartCount").textContent = n;
+    $("#cartLink").setAttribute("aria-label", `Carrinho, ${n} ${n === 1 ? "item" : "itens"}`);
+  };
   const total = () => carrinho.reduce((s, i) => s + prod(i.id).preco * i.qtd, 0);
   function adicionar(id, qtd, pers) {
     const ex = carrinho.find(i => i.id === id && (i.pers || "") === (pers || ""));
@@ -73,10 +77,13 @@
   // ---------- componentes ----------
   function precoHtml(p) {
     const reais = Math.floor(p.preco), cent = Math.round((p.preco - reais) * 100).toString().padStart(2, "0");
-    const desc = p.precoAntigo ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0;
-    return `${p.precoAntigo ? `<div class="preco-antigo">${brl(p.precoAntigo)}</div>` : ""}
-      <div><span class="preco">R$ ${reais.toLocaleString("pt-BR")}<sup>${cent}</sup></span>${desc ? `<span class="desconto">${desc}% OFF</span>` : ""}</div>`;
+    // Preço "de/por" só aparece se precoAntigo for maior que o preço atual (e precisa ser um preço REAL praticado antes)
+    const temDe = p.precoAntigo && p.precoAntigo > p.preco;
+    const desc = temDe ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0;
+    return `${temDe ? `<div class="preco-antigo"><span class="sr-only">Preço anterior: </span>${brl(p.precoAntigo)}</div>` : ""}
+      <div><span class="sr-only">Preço: ${brl(p.preco)}</span><span class="preco" aria-hidden="true">R$ ${reais.toLocaleString("pt-BR")}<sup>${cent}</sup></span>${desc ? `<span class="desconto">${desc}% de desconto</span>` : ""}</div>`;
   }
+  const temOferta = p => p.precoAntigo && p.precoAntigo > p.preco;
   function card(p) {
     return `<a class="card" href="#/produto/${p.id}">
       <div class="card-img">${imagem(p)}</div>
@@ -99,7 +106,7 @@
           <h1>Peças em MDF feitas do seu jeito</h1>
           <p>Placas, caixas, chaveiros, decoração e brindes para empresas. Você escolhe o produto, manda o nome ou a arte e a gente grava.</p>
           <a class="btn btn-marrom" href="#/todos">Ver produtos</a>
-          <a class="btn btn-borda" style="color:#fff;border-color:#444;margin-left:8px" href="#/sobre">Como funciona</a>
+          <a class="btn btn-escuro" href="#/sobre">Como funciona</a>
         </div>
         <div class="hero-art"><img src="img/logo-marrom.png" alt="" width="900" height="635"></div>
       </section>
@@ -109,23 +116,23 @@
            ["Corte preciso", "Laser em MDF e compensado", `<circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>`],
            ["Feito sob encomenda", "Produzido para você", `<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>`],
            ["Para empresas", "Brindes e placas em quantidade", `<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4"/>`]]
-          .map(v => `<div class="vant"><div class="vant-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">${v[2]}</svg></div><div><b>${v[0]}</b><span>${v[1]}</span></div></div>`).join("")}
+          .map(v => `<div class="vant"><div class="vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false">${v[2]}</svg></div><div><b>${v[0]}</b><span>${v[1]}</span></div></div>`).join("")}
       </section>
 
-      <section class="secao">
-        <div class="secao-topo"><h2>Categorias</h2></div>
-        <div class="cat-grid">${CATEGORIAS.map(c => `<a class="cat-card" href="#/categoria/${c.id}"><div class="cat-ico">${icones[c.id] || ""}</div><span>${c.nome}</span></a>`).join("")}</div>
+      <section class="secao" aria-labelledby="hCat">
+        <div class="secao-topo"><h2 id="hCat">Categorias</h2></div>
+        <div class="cat-grid">${CATEGORIAS.map(c => `<a class="cat-card" href="#/categoria/${c.id}"><div class="cat-ico" aria-hidden="true">${icones[c.id] || ""}</div><span>${c.nome}</span></a>`).join("")}</div>
       </section>
 
-      <section class="secao">
-        <div class="secao-topo"><h2>Mais procurados</h2><a href="#/todos">Ver todos</a></div>
+      <section class="secao" aria-labelledby="hDest">
+        <div class="secao-topo"><h2 id="hDest">Destaques</h2><a href="#/todos">Ver todos os produtos</a></div>
         ${grade(destaques)}
       </section>
-
-      <section class="secao">
-        <div class="secao-topo"><h2>Ofertas</h2><a href="#/todos">Ver todos</a></div>
-        ${grade(PRODUTOS.filter(p => p.precoAntigo))}
-      </section>`;
+      ${PRODUTOS.some(temOferta) ? `
+      <section class="secao" aria-labelledby="hOf">
+        <div class="secao-topo"><h2 id="hOf">Ofertas</h2><a href="#/todos">Ver todos os produtos</a></div>
+        ${grade(PRODUTOS.filter(temOferta))}
+      </section>` : ""}`;
   }
 
   function lista(titulo, itens, catAtiva) {
@@ -146,31 +153,32 @@
     app.innerHTML = `
       <div class="migalha"><a href="#/">Início</a> › <a href="#/categoria/${p.categoria}">${catNome(p.categoria)}</a> › ${esc(p.nome)}</div>
       <div class="produto">
-        <div class="produto-img" id="pImg">${imagem(p)}</div>
+        <div class="produto-img" id="pImg" role="img" aria-label="Ilustração do produto: ${esc(p.nome)}">${imagem(p)}</div>
         <div class="produto-info">
           <div class="tag">${catNome(p.categoria)}${p.personalizavel ? " · Personalizável" : ""}</div>
           <h1>${esc(p.nome)}</h1>
           ${precoHtml(p)}
-          ${p.personalizavel ? `<div class="campo"><label for="pers">Personalização</label>
-            <input id="pers" maxlength="60" placeholder="Ex.: nome, frase ou data">
-            <small>Se for logotipo ou arte, combinamos o envio depois da compra.</small></div>` : ""}
-          <div class="campo"><label>Quantidade</label>
-            <div class="qtd"><button type="button" id="menos" aria-label="Diminuir">−</button><span id="qtd">1</span><button type="button" id="mais" aria-label="Aumentar">+</button></div>
+          ${p.personalizavel ? `<div class="campo"><label for="pers">Personalização (opcional)</label>
+            <input id="pers" maxlength="60" placeholder="Ex.: nome, frase ou data" aria-describedby="persAjuda">
+            <small id="persAjuda">Até 60 caracteres. Se for logotipo ou arte, combinamos o envio depois. Você aprova a prévia antes da produção. Marcas e personagens de terceiros só com autorização do dono dos direitos.</small></div>` : ""}
+          <div class="campo"><span class="rotulo" id="qtdRot">Quantidade</span>
+            <div class="qtd" role="group" aria-labelledby="qtdRot"><button type="button" id="menos" aria-label="Diminuir quantidade">−</button><span id="qtd" aria-live="polite">1</span><button type="button" id="mais" aria-label="Aumentar quantidade">+</button></div>
           </div>
           <div class="acoes">
-            <button class="btn btn-marrom btn-full" id="comprar">Comprar agora</button>
-            <button class="btn btn-claro btn-full" id="add">Adicionar ao carrinho</button>
+            <button type="button" class="btn btn-marrom btn-full" id="comprar">Comprar agora</button>
+            <button type="button" class="btn btn-claro btn-full" id="add">Adicionar ao carrinho</button>
           </div>
           <ul class="info-lista">
             <li><span>Material</span>${esc(p.material)}</li>
-            <li><span>Medidas</span>${esc(p.medidas)}</li>
+            <li><span>Medidas (aproximadas)</span>${esc(p.medidas)}</li>
             <li><span>Produção</span>Sob encomenda</li>
           </ul>
+          <p class="nota-produto">Imagem ilustrativa: a peça real pode ter variações naturais de cor e veios do material. Desistência em até 7 dias após o recebimento. <a href="#/trocas">Trocas e devoluções</a></p>
         </div>
       </div>
       <div class="descricao"><h2>Descrição</h2><p>${esc(p.descricao)}</p></div>
-      <section class="secao" style="margin-top:28px">
-        <div class="secao-topo"><h2>Você também pode gostar</h2></div>
+      <section class="secao" style="margin-top:28px" aria-labelledby="hRel">
+        <div class="secao-topo"><h2 id="hRel">Você também pode gostar</h2></div>
         ${grade(PRODUTOS.filter(x => x.categoria === p.categoria && x.id !== p.id).concat(PRODUTOS.filter(x => x.destaque && x.categoria !== p.categoria)).slice(0, 4))}
       </section>`;
     const pers = $("#pers");
@@ -184,74 +192,123 @@
 
   function itemHtml(i, idx, editavel) {
     const p = prod(i.id);
+    const nome = esc(p.nome);
     return `<div class="item">
-      <div class="item-img">${imagem(p, i.pers)}</div>
+      <div class="item-img" aria-hidden="true">${imagem(p, i.pers)}</div>
       <div>
-        <a class="item-nome" href="#/produto/${p.id}">${esc(p.nome)}</a>
+        <a class="item-nome" href="#/produto/${p.id}">${nome}</a>
         ${i.pers ? `<div class="item-pers">Personalização: ${esc(i.pers)}</div>` : ""}
         ${editavel ? `<div class="item-ctrl">
-          <div class="qtd"><button data-menos="${idx}" aria-label="Diminuir">−</button><span>${i.qtd}</span><button data-mais="${idx}" aria-label="Aumentar">+</button></div>
-          <button class="link-rem" data-rem="${idx}">Excluir</button></div>` : `<div class="item-pers">Quantidade: ${i.qtd}</div>`}
+          <div class="qtd" role="group" aria-label="Quantidade de ${nome}"><button type="button" data-menos="${idx}" aria-label="Diminuir quantidade de ${nome}">−</button><span>${i.qtd}</span><button type="button" data-mais="${idx}" aria-label="Aumentar quantidade de ${nome}">+</button></div>
+          <button type="button" class="link-rem" data-rem="${idx}" aria-label="Remover ${nome} do carrinho">Remover</button></div>` : `<div class="item-pers">Quantidade: ${i.qtd}</div>`}
       </div>
       <div class="item-preco">${brl(p.preco * i.qtd)}</div></div>`;
   }
 
-  function verCarrinho() {
+  function verCarrinho(foco) {
     if (!carrinho.length) {
-      app.innerHTML = `<div class="caixa vazio"><h2>Seu carrinho está vazio</h2><p>Que tal dar uma olhada nos produtos?</p><a class="btn btn-marrom" href="#/todos">Ver produtos</a></div>`;
+      app.innerHTML = `<div class="caixa vazio"><h1 class="h-caixa">Seu carrinho está vazio</h1><p>Que tal dar uma olhada nos produtos?</p><a class="btn btn-marrom" href="#/todos">Ver produtos</a></div>`;
       return;
     }
     app.innerHTML = `
+      <h1 class="sr-only">Carrinho</h1>
       <div class="carrinho">
-        <div class="caixa"><h2>Carrinho (${carrinho.reduce((s, i) => s + i.qtd, 0)})</h2>${carrinho.map((i, k) => itemHtml(i, k, true)).join("")}</div>
-        <div class="caixa">
-          <h2>Resumo da compra</h2>
+        <section class="caixa" aria-labelledby="hItens"><h2 id="hItens">Carrinho (${carrinho.reduce((s, i) => s + i.qtd, 0)})</h2>${carrinho.map((i, k) => itemHtml(i, k, true)).join("")}</section>
+        <section class="caixa" aria-labelledby="hRes">
+          <h2 id="hRes">Resumo da compra</h2>
           <div class="resumo-linha"><span>Produtos</span><span>${brl(total())}</span></div>
           <div class="resumo-linha"><span>Entrega</span><span>A combinar</span></div>
           <div class="resumo-linha resumo-total"><span>Total</span><span>${brl(total())}</span></div>
           <a class="btn btn-marrom btn-full" style="margin-top:14px" href="#/checkout">Continuar a compra</a>
           <a class="btn btn-borda btn-full" style="margin-top:8px" href="#/todos">Continuar comprando</a>
-        </div>
+        </section>
       </div>`;
+    if (foco) { const b = app.querySelector(foco) || app.querySelector("#hItens"); if (b) { if (b.id === "hItens") b.tabIndex = -1; b.focus(); } }
     app.onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.mais) carrinho[b.dataset.mais].qtd++;
-      else if (b.dataset.menos) carrinho[b.dataset.menos].qtd = Math.max(1, carrinho[b.dataset.menos].qtd - 1);
-      else if (b.dataset.rem) carrinho.splice(b.dataset.rem, 1);
+      let f;
+      if (b.dataset.mais) { carrinho[b.dataset.mais].qtd++; f = `[data-mais="${b.dataset.mais}"]`; }
+      else if (b.dataset.menos) { carrinho[b.dataset.menos].qtd = Math.max(1, carrinho[b.dataset.menos].qtd - 1); f = `[data-menos="${b.dataset.menos}"]`; }
+      else if (b.dataset.rem) { const n = prod(carrinho[b.dataset.rem].id).nome; carrinho.splice(b.dataset.rem, 1); f = "#hItens"; toast(`${n} removido do carrinho`); }
       else return;
-      salvar(); verCarrinho();
+      salvar(); verCarrinho(f);
     };
   }
 
   function checkout() {
     if (!carrinho.length) return verCarrinho();
+    const contatoLoja = LOJA.email || LOJA.whatsapp ? [LOJA.email, LOJA.whatsapp].filter(Boolean).map(esc).join(" ou ") : "os contatos no rodapé";
     app.innerHTML = `
-      <div class="migalha"><a href="#/carrinho">Carrinho</a> › Finalizar compra</div>
+      <nav class="migalha" aria-label="Você está em"><a href="#/carrinho">Carrinho</a> › Finalizar compra</nav>
+      <h1 class="titulo-lista">Finalizar compra</h1>
       <div class="carrinho">
-        <form class="caixa" id="formPedido">
+        <form class="caixa" id="formPedido" novalidate>
           <h2>Seus dados</h2>
+          <p class="obrig-legenda">Campos com <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> são obrigatórios. Pedimos só o necessário para fazer e entregar o seu pedido.</p>
           <div class="form-grid">
-            <div class="campo full"><label for="fNome">Nome completo</label><input id="fNome" required autocomplete="name"></div>
-            <div class="campo"><label for="fTel">WhatsApp</label><input id="fTel" required type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
-            <div class="campo"><label for="fEmail">E-mail</label><input id="fEmail" type="email" autocomplete="email"></div>
-            <div class="campo full"><label for="fEnd">Endereço de entrega</label><input id="fEnd" autocomplete="street-address" placeholder="Rua, número, bairro, cidade"></div>
-            <div class="campo full"><label for="fObs">Observações</label><textarea id="fObs" rows="3" placeholder="Cores, prazo, detalhes da arte..."></textarea></div>
+            <div class="campo full"><label for="fNome">Nome completo <span aria-hidden="true">*</span></label><input id="fNome" required maxlength="100" autocomplete="name" aria-describedby="eNome"><span class="erro" id="eNome"></span></div>
+            <div class="campo"><label for="fTel">WhatsApp <span aria-hidden="true">*</span></label><input id="fTel" required type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(00) 00000-0000" aria-describedby="hTel eTel"><small id="hTel">Para combinar a arte, o pagamento e a entrega.</small><span class="erro" id="eTel"></span></div>
+            <div class="campo"><label for="fEmail">E-mail (opcional)</label><input id="fEmail" type="email" maxlength="120" autocomplete="email" aria-describedby="eEmail"><span class="erro" id="eEmail"></span></div>
+            <div class="campo full"><label for="fEnd">Endereço de entrega (opcional)</label><input id="fEnd" maxlength="200" autocomplete="street-address" placeholder="Rua, número, bairro, cidade" aria-describedby="hEnd"><small id="hEnd">Só se você quiser receber em casa. Se for retirar, deixe em branco.</small></div>
+            <div class="campo full"><label for="fObs">Observações (opcional)</label><textarea id="fObs" rows="3" maxlength="500" placeholder="Cores, prazo, detalhes da arte..." aria-describedby="hObs"></textarea><small id="hObs">Não escreva aqui dados de cartão, senhas ou documentos.</small></div>
           </div>
+
           <h2 style="margin-top:8px">Pagamento</h2>
-          <div class="pag-op">Pix <small>em breve</small></div>
-          <div class="pag-op">Cartão de crédito <small>em breve</small></div>
-          <div class="aviso-pag">O pagamento online está sendo configurado. Por enquanto, envie o pedido e a Milla Laser entra em contato para combinar o pagamento e a entrega.</div>
-          <button class="btn btn-marrom btn-full" style="margin-top:16px" type="submit">Enviar pedido</button>
+          <div class="pag-op" aria-disabled="true">Pix <small>em breve</small></div>
+          <div class="pag-op" aria-disabled="true">Cartão de crédito <small>em breve</small></div>
+
+          <section class="resumo-contrato" aria-labelledby="hContrato">
+            <h2 id="hContrato">Antes de enviar, confira</h2>
+            <ul>
+              <li>Total dos produtos: <strong>${brl(total())}</strong>. O frete e o prazo de produção e entrega são combinados e informados antes do pagamento.</li>
+              <li>Peças personalizadas só são produzidas depois que você aprova a prévia da arte.</li>
+              <li>Você pode desistir em até 7 dias após o recebimento, com devolução de todo o valor pago, incluindo o frete (art. 49 do CDC).</li>
+              <li>Defeitos podem ser reclamados em até 90 dias. Veja <a href="#/trocas">Trocas, devoluções e reembolso</a>.</li>
+              <li>Atendimento: ${contatoLoja}.</li>
+            </ul>
+          </section>
+
+          <div class="campo check">
+            <input type="checkbox" id="fAceite" required aria-describedby="eAceite">
+            <label for="fAceite">Li e concordo com os <a href="#/termos" target="_blank" rel="noopener">Termos de Uso<span class="sr-only"> (abre em nova aba)</span></a> e com a <a href="#/trocas" target="_blank" rel="noopener">política de trocas<span class="sr-only"> (abre em nova aba)</span></a>, e estou ciente de como meus dados são usados, conforme a <a href="#/privacidade" target="_blank" rel="noopener">Política de Privacidade<span class="sr-only"> (abre em nova aba)</span></a>. <span aria-hidden="true">*</span></label>
+          </div>
+          <span class="erro" id="eAceite"></span>
+
+          ${LOJA.ativa ? "" : `<div class="aviso-pag" role="note"><strong>Loja em fase de testes:</strong> ao clicar no botão abaixo, nada é enviado nem guardado. Nenhum pedido é feito.</div>`}
+          <button class="btn btn-marrom btn-full" style="margin-top:16px" type="submit">${LOJA.ativa ? "Enviar pedido" : "Enviar pedido (teste)"}</button>
         </form>
-        <div class="caixa"><h2>Seu pedido</h2>${carrinho.map((i, k) => itemHtml(i, k, false)).join("")}
-          <div class="resumo-linha resumo-total"><span>Total</span><span>${brl(total())}</span></div></div>
+        <section class="caixa" aria-labelledby="hPed"><h2 id="hPed">Seu pedido</h2>${carrinho.map((i, k) => itemHtml(i, k, false)).join("")}
+          <div class="resumo-linha resumo-total"><span>Total</span><span>${brl(total())}</span></div></section>
       </div>`;
-    $("#formPedido").onsubmit = e => {
+
+    const f = $("#formPedido");
+    const erro = (campo, idErro, msg) => {
+      const el = $("#" + idErro); el.textContent = msg;
+      campo.setAttribute("aria-invalid", msg ? "true" : "false");
+      return !msg;
+    };
+    f.onsubmit = e => {
       e.preventDefault();
-      const nome = $("#fNome").value.trim().split(" ")[0];
-      carrinho = []; salvar();
-      app.innerHTML = `<div class="caixa vazio"><h2>Pedido recebido${nome ? ", " + esc(nome) : ""}!</h2><p>Esta é uma prévia da loja: o envio de pedidos e o pagamento online ainda serão ligados.</p><a class="btn btn-marrom" href="#/">Voltar para a loja</a></div>`;
-      window.scrollTo(0, 0);
+      const nome = $("#fNome"), tel = $("#fTel"), email = $("#fEmail"), aceite = $("#fAceite");
+      const digitos = tel.value.replace(/\D/g, "");
+      const ok = [
+        erro(nome, "eNome", nome.value.trim().length < 3 ? "Escreva o seu nome completo." : ""),
+        erro(tel, "eTel", digitos.length < 10 || digitos.length > 13 ? "Escreva um WhatsApp com DDD, por exemplo (47) 90000-0000." : ""),
+        erro(email, "eEmail", email.value && !email.checkValidity() ? "Este e-mail não parece válido. Confira ou deixe em branco." : ""),
+        erro(aceite, "eAceite", !aceite.checked ? "Para continuar, marque que leu e concorda com os termos." : "")
+      ];
+      if (ok.includes(false)) {
+        const primeiro = f.querySelector('[aria-invalid="true"]');
+        if (primeiro) primeiro.focus();
+        return;
+      }
+      if (!LOJA.ativa) {
+        // Loja em testes: nada é enviado nem guardado. Os campos são apagados.
+        f.reset();
+        app.innerHTML = `<div class="caixa vazio"><h1 class="h-caixa">Pedido não enviado: loja em testes</h1><p>Esta é uma prévia da loja. Nenhum dado foi enviado ou guardado e nenhum pedido foi feito. Os produtos continuam no seu carrinho.</p><a class="btn btn-marrom" href="#/">Voltar para a loja</a></div>`;
+        focarTitulo(); return;
+      }
+      // Loja ativa: aqui entra o envio real do pedido (a ser ligado junto com o pagamento).
     };
   }
 
@@ -259,45 +316,120 @@
     app.innerHTML = `<div class="sobre">
       <h1>Como funciona</h1>
       <p>A Milla Laser trabalha com corte, gravação e personalização a laser em MDF, compensado e outros materiais. Cada peça é produzida sob encomenda.</p>
-      <div class="passos">
-        <div class="passo"><b>1</b>Escolha o produto na loja</div>
-        <div class="passo"><b>2</b>Escreva a personalização (nome, frase ou data)</div>
-        <div class="passo"><b>3</b>Finalize o pedido</div>
-        <div class="passo"><b>4</b>A gente produz e combina a entrega</div>
-      </div>
+      <ol class="passos">
+        <li class="passo"><b aria-hidden="true">1</b>Escolha o produto na loja</li>
+        <li class="passo"><b aria-hidden="true">2</b>Escreva a personalização (nome, frase ou data)</li>
+        <li class="passo"><b aria-hidden="true">3</b>Finalize o pedido e aprove a prévia da arte</li>
+        <li class="passo"><b aria-hidden="true">4</b>A gente produz e combina a entrega</li>
+      </ol>
       <h2>Pedidos especiais</h2>
       <p>Precisa de uma peça que não está na loja, de uma quantidade maior ou de brindes com o logotipo da sua empresa? Escolha o produto mais parecido e descreva o que precisa no campo de observações ao finalizar o pedido.</p>
+      <p>Para peças com marcas, personagens ou logotipos de terceiros, é preciso ter autorização do dono dos direitos.</p>
       <a class="btn btn-marrom" href="#/todos">Ver produtos</a></div>`;
   }
 
+  function legal(chave) {
+    const pg = paginaLegal(chave);
+    app.innerHTML = `<article class="sobre legal"><h1>${pg.titulo}</h1>${pg.html}</article>`;
+    return pg.titulo;
+  }
+
+  // ---------- aviso de cookies (e analytics só com consentimento) ----------
+  const COOKIE_KEY = "millaCookies", DOZE_MESES = 365 * 24 * 60 * 60 * 1000;
+  const temAnalytics = !!LOJA.analyticsScript;
+  function lerEscolha() {
+    try {
+      const c = JSON.parse(localStorage.getItem(COOKIE_KEY) || "null");
+      if (c && Date.now() - c.data < DOZE_MESES) return c;
+    } catch (e) {}
+    return null;
+  }
+  function gravarEscolha(analytics) {
+    try { localStorage.setItem(COOKIE_KEY, JSON.stringify({ data: Date.now(), analytics: !!analytics })); } catch (e) {}
+  }
+  let analyticsCarregado = false;
+  function carregarAnalytics() {
+    if (!temAnalytics || analyticsCarregado) return;
+    const s = document.createElement("script");
+    s.src = LOJA.analyticsScript; s.async = true;
+    document.head.appendChild(s); analyticsCarregado = true;
+  }
+  function fecharAviso(analytics) {
+    gravarEscolha(analytics);
+    const av = $("#cookieAviso");
+    if (av.contains(document.activeElement)) app.focus({ preventScroll: true });
+    av.hidden = true; av.innerHTML = "";
+    if (analytics) carregarAnalytics();
+    else if (analyticsCarregado) location.reload(); // retirou o consentimento: recarrega sem o script
+  }
+  function mostrarAviso(focar) {
+    const av = $("#cookieAviso");
+    av.innerHTML = temAnalytics
+      ? `<p><strong>Cookies:</strong> usamos armazenamento essencial para o carrinho funcionar. Com a sua permissão, também usamos estatísticas de visitas para melhorar o site. <a href="#/cookies">Política de Cookies</a></p>
+         <div class="cookie-botoes"><button type="button" class="btn btn-claro" id="ckRecusar">Recusar</button><button type="button" class="btn btn-claro" id="ckAceitar">Aceitar</button></div>`
+      : `<p><strong>Cookies:</strong> este site usa apenas armazenamento essencial no seu navegador, para o carrinho funcionar. Não usamos cookies de rastreamento nem de publicidade. <a href="#/cookies">Política de Cookies</a></p>
+         <div class="cookie-botoes"><button type="button" class="btn btn-claro" id="ckOk">Entendi</button></div>`;
+    av.hidden = false;
+    const ok = $("#ckOk"), ac = $("#ckAceitar"), rc = $("#ckRecusar");
+    if (ok) ok.onclick = () => fecharAviso(false);
+    if (ac) ac.onclick = () => fecharAviso(true);
+    if (rc) rc.onclick = () => fecharAviso(false);
+    if (focar) (ok || rc).focus();
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-abrir-cookies]")) mostrarAviso(true);
+  });
+
   // ---------- rotas ----------
+  function focarTitulo() {
+    const h = app.querySelector("h1") || app;
+    if (h !== app) h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+  }
+  let primeiraCarga = true;
   function rota() {
     app.onclick = null;
     $("#searchInput").value = "";
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const [pag, arg] = h.split("/");
-    document.querySelectorAll("#catNav a").forEach(a => a.classList.toggle("ativo", a.dataset.cat === (pag === "categoria" ? arg : pag)));
-    if (pag === "produto") produto(arg);
-    else if (pag === "categoria") lista(catNome(arg) || "Categoria", PRODUTOS.filter(p => p.categoria === arg), arg);
-    else if (pag === "todos") lista("Todos os produtos", PRODUTOS, null);
+    document.querySelectorAll("#catNav a").forEach(a => {
+      const ativo = a.dataset.cat === (pag === "categoria" ? arg : pag);
+      a.classList.toggle("ativo", ativo);
+      if (ativo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    let titulo = "";
+    if (pag === "produto") { produto(arg); titulo = (prod(arg) || {}).nome || "Produto não encontrado"; }
+    else if (pag === "categoria") { titulo = catNome(arg) || "Categoria"; lista(titulo, PRODUTOS.filter(p => p.categoria === arg), arg); }
+    else if (pag === "todos") { titulo = "Todos os produtos"; lista(titulo, PRODUTOS, null); }
     else if (pag === "busca") {
-      const q = (arg || "").toLowerCase();
       const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-      const nq = norm(q);
-      lista(`Resultados para "${arg || ""}"`, PRODUTOS.filter(p => norm(p.nome + " " + p.material + " " + p.descricao + " " + catNome(p.categoria)).includes(nq)), null);
+      const nq = norm(arg || "");
+      titulo = `Resultados para "${arg || ""}"`;
+      lista(titulo, PRODUTOS.filter(p => norm(p.nome + " " + p.material + " " + p.descricao + " " + catNome(p.categoria)).includes(nq)), null);
       $("#searchInput").value = arg || "";
     }
-    else if (pag === "carrinho") verCarrinho();
-    else if (pag === "checkout") checkout();
-    else if (pag === "sobre") sobre();
+    else if (pag === "carrinho") { titulo = "Carrinho"; verCarrinho(); }
+    else if (pag === "checkout") { titulo = "Finalizar compra"; checkout(); }
+    else if (pag === "sobre") { titulo = "Como funciona"; sobre(); }
+    else if (["privacidade", "termos", "cookies", "trocas", "acessibilidade"].includes(pag)) titulo = legal(pag);
     else home();
+    document.title = titulo ? `${titulo} | Milla Laser` : "Milla Laser | Corte e gravação a laser";
     window.scrollTo(0, 0);
+    if (!primeiraCarga) focarTitulo();
+    primeiraCarga = false;
   }
 
+  // ---------- início ----------
   $("#catNav").innerHTML = `<a href="#/todos" data-cat="todos">Todos</a>` + CATEGORIAS.map(c => `<a href="#/categoria/${c.id}" data-cat="${c.id}">${c.nome}</a>`).join("") + `<a href="#/sobre" data-cat="sobre">Como funciona</a>`;
   $("#footCats").innerHTML = CATEGORIAS.map(c => `<li><a href="#/categoria/${c.id}">${c.nome}</a></li>`).join("");
   $("#ano").textContent = new Date().getFullYear();
+  const d = x => (x ? esc(x) : "a informar");
+  $("#dadosEmpresa").innerHTML = `<p><strong>${esc(LOJA.nomeFantasia)}</strong> · Nome empresarial: ${d(LOJA.razaoSocial)} · CNPJ: ${d(LOJA.cnpj)} · Endereço: ${d(LOJA.endereco)} · E-mail: ${LOJA.email ? `<a href="mailto:${esc(LOJA.email)}">${esc(LOJA.email)}</a>` : "a informar"}${LOJA.whatsapp ? ` · WhatsApp: ${esc(LOJA.whatsapp)}` : ""}</p>`;
+  if (!LOJA.ativa) $("#avisoTestes").hidden = false;
   $("#searchForm").onsubmit = e => { e.preventDefault(); const q = $("#searchInput").value.trim(); location.hash = q ? "#/busca/" + encodeURIComponent(q) : "#/todos"; };
   window.addEventListener("hashchange", rota);
   contar(); rota();
+  const escolha = lerEscolha();
+  if (!escolha) mostrarAviso(false);
+  else if (escolha.analytics) carregarAnalytics();
 })();

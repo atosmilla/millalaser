@@ -6,6 +6,11 @@
 // "desenho": tipo do desenho automático: placa, caixa, chaveiro, letra,
 //            mandala, porta-copos, quadro, topo-bolo, organizador
 // Os preços abaixo são de EXEMPLO. Trocar pelos preços reais.
+// "precoAntigo" (opcional): mostra "de R$ X por R$ Y". SÓ use se o produto
+//    foi realmente vendido pelo preço antigo antes. Preço "de" inventado é
+//    propaganda enganosa (art. 37 do CDC). Sem precoAntigo, não aparece desconto.
+// Fotos: use só fotos tiradas pela própria Milla Laser (ou com autorização).
+//    Não use fotos do Google, Pinterest ou de outras lojas.
 // =========================================================
 
 const CATEGORIAS = [
@@ -24,7 +29,6 @@ const PRODUTOS = [
     categoria: "personalizados",
     material: "MDF 6 mm",
     preco: 49.90,
-    precoAntigo: 59.90,
     destaque: true,
     personalizavel: true,
     desenho: "placa",
@@ -77,7 +81,6 @@ const PRODUTOS = [
     categoria: "decoracao",
     material: "MDF 3 mm",
     preco: 79.90,
-    precoAntigo: 94.90,
     destaque: true,
     personalizavel: false,
     desenho: "mandala",
@@ -147,7 +150,7 @@ const PRODUTOS = [
     personalizavel: true,
     desenho: "chaveiro",
     foto: "",
-    descricao: "Lembrancinhas com o tema e o nome do aniversariante. Combinamos o desenho antes de produzir.",
+    descricao: "Lembrancinhas com o tema e o nome do aniversariante. Combinamos o desenho antes de produzir. Personagens e marcas de terceiros só com licença do dono dos direitos.",
     medidas: "6 x 6 cm cada"
   },
   {

@@ -5,39 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Milla Laser | Corte e gravação a laser</title>
   <meta name="description" content="Loja da Milla Laser: peças em MDF e compensado com corte, gravação e personalização a laser.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" href="img/icone.png">
   <link rel="apple-touch-icon" href="img/icone.png">
 </head>
 <body>
+  <a class="pular" href="#app">Pular para o conteúdo</a>
+
+  <div class="aviso-testes" id="avisoTestes" hidden>
+    <strong>Loja em fase de testes:</strong> os pedidos ainda não são processados e os preços são de exemplo.
+  </div>
   <div class="topbar">Peças feitas sob encomenda · Personalize com nome, frase ou logotipo</div>
 
   <header class="header">
     <div class="wrap header-row">
       <a href="#/" class="logo" aria-label="Milla Laser, página inicial">
         <img class="logo-img" src="img/logo-branca.png" alt="Milla Laser" width="900" height="635">
-        <span class="logo-sub">Corte e gravação<br>a laser</span>
+        <span class="logo-sub" aria-hidden="true">Corte e gravação<br>a laser</span>
       </a>
       <form class="search" id="searchForm" role="search">
-        <input id="searchInput" type="search" placeholder="Buscar produtos, materiais e personalizados..." aria-label="Buscar produtos">
+        <label for="searchInput" class="sr-only">Buscar produtos</label>
+        <input id="searchInput" type="search" placeholder="Buscar produtos, materiais e personalizados..." autocomplete="off">
         <button type="submit" aria-label="Buscar">
-          <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </form>
-      <a href="#/carrinho" class="cart-btn" aria-label="Carrinho">
-        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg>
-        <span class="cart-count" id="cartCount">0</span>
+      <a href="#/carrinho" class="cart-btn" id="cartLink" aria-label="Carrinho, 0 itens">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg>
+        <span class="cart-count" id="cartCount" aria-hidden="true">0</span>
       </a>
     </div>
-    <nav class="cats">
+    <nav class="cats" aria-label="Categorias">
       <div class="wrap cats-row" id="catNav"></div>
     </nav>
   </header>
 
-  <main id="app" class="wrap"></main>
+  <main id="app" class="wrap" tabindex="-1"></main>
 
   <footer class="footer">
     <div class="wrap footer-grid">
@@ -45,25 +49,39 @@
         <img class="logo-footer" src="img/logo-branca.png" alt="Milla Laser" width="900" height="635">
         <p>Corte, gravação e personalização a laser em MDF, compensado e outros materiais.</p>
       </div>
-      <div>
-        <h4>Categorias</h4>
+      <nav aria-labelledby="fCat">
+        <h2 id="fCat">Categorias</h2>
         <ul id="footCats"></ul>
-      </div>
-      <div>
-        <h4>Atendimento</h4>
+      </nav>
+      <nav aria-labelledby="fAt">
+        <h2 id="fAt">Atendimento</h2>
         <ul>
           <li><a href="#/sobre">Como funciona</a></li>
-          <li><a href="#/sobre">Pedidos personalizados</a></li>
+          <li><a href="#/trocas">Trocas, devoluções e reembolso</a></li>
+          <li><a href="#/acessibilidade">Acessibilidade</a></li>
           <li><a href="#/carrinho">Meu carrinho</a></li>
         </ul>
-      </div>
+      </nav>
+      <nav aria-labelledby="fLeg">
+        <h2 id="fLeg">Informações legais</h2>
+        <ul>
+          <li><a href="#/privacidade">Política de Privacidade</a></li>
+          <li><a href="#/termos">Termos de Uso</a></li>
+          <li><a href="#/cookies">Política de Cookies</a></li>
+          <li><button type="button" class="link-rodape" data-abrir-cookies>Rever aviso de cookies</button></li>
+        </ul>
+      </nav>
     </div>
-    <div class="wrap footer-bottom">© <span id="ano"></span> Milla Laser · Todos os direitos reservados</div>
+    <div class="wrap footer-empresa" id="dadosEmpresa"></div>
+    <div class="wrap footer-bottom">© <span id="ano"></span> Milla Laser · Todos os direitos reservados · As imagens dos produtos são ilustrativas</div>
   </footer>
 
+  <div class="cookie-aviso" id="cookieAviso" role="region" aria-label="Aviso de cookies" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="config.js"></script>
   <script src="produtos.js"></script>
+  <script src="legal.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
