@@ -101,7 +101,7 @@
           <a class="btn btn-marrom" href="#/todos">Ver produtos</a>
           <a class="btn btn-borda" style="color:#fff;border-color:#444;margin-left:8px" href="#/sobre">Como funciona</a>
         </div>
-        <div class="hero-art">${desenho("mandala")}</div>
+        <div class="hero-art"><img src="img/logo-marrom.png" alt="" width="900" height="635"></div>
       </section>
 
       <section class="vantagens">
