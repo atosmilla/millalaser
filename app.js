@@ -93,7 +93,8 @@
         <div class="mat">${esc(p.material)}</div>
       </div></a>`;
   }
-  const grade = lista => lista.length ? `<div class="grid">${lista.map(card).join("")}</div>` : `<div class="vazio"><p>Nenhum produto encontrado.</p><a class="btn btn-marrom" href="#/todos">Ver todos os produtos</a></div>`;
+  const lojaVazia = () => `<div class="vazio"><p>Ainda não há produtos cadastrados. Os produtos vão aparecer aqui em breve.</p><a class="btn btn-marrom" href="#/sobre">Como funciona</a></div>`;
+  const grade = lista => lista.length ? `<div class="grid">${lista.map(card).join("")}</div>` : (PRODUTOS.length ? `<div class="vazio"><p>Nenhum produto encontrado.</p><a class="btn btn-marrom" href="#/todos">Ver todos os produtos</a></div>` : lojaVazia());
 
   // ---------- páginas ----------
   function home() {
@@ -118,15 +119,18 @@
           .map(v => `<div class="vant"><div class="vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false">${v[2]}</svg></div><div><b>${v[0]}</b><span>${v[1]}</span></div></div>`).join("")}
       </section>
 
-      <section class="secao" aria-labelledby="hCat">
+      ${CATEGORIAS.length ? `<section class="secao" aria-labelledby="hCat">
         <div class="secao-topo"><h2 id="hCat">Categorias</h2></div>
         <div class="cat-grid">${CATEGORIAS.map(c => `<a class="cat-card" href="#/categoria/${c.id}"><div class="cat-ico" aria-hidden="true">${icones[c.id] || ""}</div><span>${esc(c.nome)}</span></a>`).join("")}</div>
-      </section>
+      </section>` : ""}
 
-      <section class="secao" aria-labelledby="hDest">
+      ${destaques.length ? `<section class="secao" aria-labelledby="hDest">
         <div class="secao-topo"><h2 id="hDest">Destaques</h2><a href="#/todos">Ver todos os produtos</a></div>
         ${grade(destaques)}
-      </section>
+      </section>` : `<section class="secao" aria-labelledby="hDest">
+        <div class="secao-topo"><h2 id="hDest">Produtos</h2></div>
+        ${PRODUTOS.length ? `<a class="btn btn-marrom" href="#/todos">Ver todos os produtos</a>` : lojaVazia()}
+      </section>`}
       ${PRODUTOS.some(temOferta) ? `
       <section class="secao" aria-labelledby="hOf">
         <div class="secao-topo"><h2 id="hOf">Ofertas</h2><a href="#/todos">Ver todos os produtos</a></div>
@@ -507,7 +511,6 @@
       if (antigo > p.preco) p.precoAntigo = Math.round(antigo * 100) / 100;
       prods.push(p);
     }
-    if (!prods.length) return null;
     // categorias conhecidas na ordem de sempre; as novas vão no fim
     cats.sort((a, b) => {
       const ia = conhecidas.findIndex(c => c.id === a.id), ib = conhecidas.findIndex(c => c.id === b.id);
@@ -525,7 +528,7 @@
       const r = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: ctrl.signal });
       if (!r.ok) throw new Error("planilha " + r.status);
       const dados = montarDaPlanilha(lerCSV(await r.text()));
-      if (!dados) throw new Error("planilha vazia ou sem cabeçalho");
+      if (!dados) throw new Error("planilha sem cabeçalho");
       CATEGORIAS.splice(0, CATEGORIAS.length, ...dados.cats);
       PRODUTOS.splice(0, PRODUTOS.length, ...dados.prods);
     } catch (e) {
@@ -536,6 +539,7 @@
   function montarMenus() {
     $("#catNav").innerHTML = `<a href="#/todos" data-cat="todos">Todos</a>` + CATEGORIAS.map(c => `<a href="#/categoria/${esc(c.id)}" data-cat="${esc(c.id)}">${esc(c.nome)}</a>`).join("") + `<a href="#/sobre" data-cat="sobre">Como funciona</a>`;
     $("#footCats").innerHTML = CATEGORIAS.map(c => `<li><a href="#/categoria/${esc(c.id)}">${esc(c.nome)}</a></li>`).join("");
+    $("#fCat").parentElement.hidden = !CATEGORIAS.length;
   }
 
   // ---------- início ----------
@@ -555,6 +559,9 @@
   contar();
   app.innerHTML = `<p class="carregando" role="status">Carregando produtos...</p>`;
   carregarPlanilha().then(() => {
+    // só mostra categorias que têm produto
+    const usadas = CATEGORIAS.filter(c => PRODUTOS.some(p => p.categoria === c.id));
+    CATEGORIAS.splice(0, CATEGORIAS.length, ...usadas);
     carrinho = carrinho.filter(i => prod(i.id) && i.qtd > 0);
     salvar();
     montarMenus();
