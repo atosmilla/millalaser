@@ -1,5 +1,7 @@
 // =========================================================
-// CATÁLOGO DA MILLA LASER
+// CATÁLOGO DA MILLA LASER (RESERVA)
+// Os produtos agora vêm da planilha do Google (veja planilhaId no config.js).
+// Esta lista só aparece se a planilha não carregar.
 // Para lançar um produto novo, copie um bloco { ... } e mude os dados.
 // "foto": coloque o nome do arquivo da foto (ex.: "fotos/porta-chaves.jpg").
 //         Deixe vazio ("") para usar o desenho automático.

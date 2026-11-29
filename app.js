@@ -10,7 +10,6 @@
   // ---------- carrinho (salvo no navegador) ----------
   let carrinho = [];
   try { carrinho = JSON.parse(localStorage.getItem("millaCarrinho") || "[]"); } catch (e) { carrinho = []; }
-  carrinho = carrinho.filter(i => prod(i.id));
   const salvar = () => { try { localStorage.setItem("millaCarrinho", JSON.stringify(carrinho)); } catch (e) {} contar(); };
   const contar = () => {
     const n = carrinho.reduce((s, i) => s + i.qtd, 0);
@@ -63,7 +62,7 @@
         return wrap(`<rect x="30" y="30" width="140" height="140" rx="12" fill="${M}"/>`);
     }
   }
-  const imagem = (p, txt) => p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">` : desenho(p.desenho, txt);
+  const imagem = (p, txt) => p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer">` : desenho(p.desenho, txt);
 
   const icones = {
     decoracao: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#8b5e3c" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>`,
@@ -121,7 +120,7 @@
 
       <section class="secao" aria-labelledby="hCat">
         <div class="secao-topo"><h2 id="hCat">Categorias</h2></div>
-        <div class="cat-grid">${CATEGORIAS.map(c => `<a class="cat-card" href="#/categoria/${c.id}"><div class="cat-ico" aria-hidden="true">${icones[c.id] || ""}</div><span>${c.nome}</span></a>`).join("")}</div>
+        <div class="cat-grid">${CATEGORIAS.map(c => `<a class="cat-card" href="#/categoria/${c.id}"><div class="cat-ico" aria-hidden="true">${icones[c.id] || ""}</div><span>${esc(c.nome)}</span></a>`).join("")}</div>
       </section>
 
       <section class="secao" aria-labelledby="hDest">
@@ -141,7 +140,7 @@
       <p class="sub-lista">${itens.length} ${itens.length === 1 ? "resultado" : "resultados"}</p>
       <div class="filtros">
         <a class="chip ${!catAtiva ? "ativo" : ""}" href="#/todos">Todos</a>
-        ${CATEGORIAS.map(c => `<a class="chip ${catAtiva === c.id ? "ativo" : ""}" href="#/categoria/${c.id}">${c.nome}</a>`).join("")}
+        ${CATEGORIAS.map(c => `<a class="chip ${catAtiva === c.id ? "ativo" : ""}" href="#/categoria/${c.id}">${esc(c.nome)}</a>`).join("")}
       </div>
       ${grade(itens)}`;
   }
@@ -151,11 +150,11 @@
     if (!p) return lista("Produto não encontrado", [], null);
     let qtd = 1;
     app.innerHTML = `
-      <div class="migalha"><a href="#/">Início</a> › <a href="#/categoria/${p.categoria}">${catNome(p.categoria)}</a> › ${esc(p.nome)}</div>
+      <div class="migalha"><a href="#/">Início</a> › <a href="#/categoria/${p.categoria}">${esc(catNome(p.categoria))}</a> › ${esc(p.nome)}</div>
       <div class="produto">
         <div class="produto-img" id="pImg" role="img" aria-label="Ilustração do produto: ${esc(p.nome)}">${imagem(p)}</div>
         <div class="produto-info">
-          <div class="tag">${catNome(p.categoria)}${p.personalizavel ? " · Personalizável" : ""}</div>
+          <div class="tag">${esc(catNome(p.categoria))}${p.personalizavel ? " · Personalizável" : ""}</div>
           <h1>${esc(p.nome)}</h1>
           ${precoHtml(p)}
           ${p.personalizavel ? `<div class="campo"><label for="pers">Personalização (opcional)</label>
@@ -419,9 +418,127 @@
     primeiraCarga = false;
   }
 
+  // ---------- produtos vindos da planilha do Google ----------
+  // A cliente edita a planilha; o site lê a aba "Produtos" a cada visita.
+  // Se a planilha não responder, o site usa a lista do produtos.js.
+  const semAcento = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  const slug = s => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item";
+  const DESENHOS = ["placa", "caixa", "chaveiro", "letra", "mandala", "porta-copos", "quadro", "topo-bolo", "organizador"];
+
+  function lerCSV(t) {
+    const linhas = []; let linha = [], campo = "", aspas = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (aspas) {
+        if (c === '"') { if (t[i + 1] === '"') { campo += '"'; i++; } else aspas = false; }
+        else campo += c;
+      } else if (c === '"') aspas = true;
+      else if (c === ",") { linha.push(campo); campo = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && t[i + 1] === "\n") i++;
+        linha.push(campo); linhas.push(linha); linha = []; campo = "";
+      } else campo += c;
+    }
+    if (campo !== "" || linha.length) { linha.push(campo); linhas.push(linha); }
+    return linhas;
+  }
+  // aceita "49,90", "R$ 49,90", "49.9" e "1.234,56"
+  function numero(v) {
+    let s = String(v || "").replace(/[^\d,.]/g, "");
+    if (!s) return NaN;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    return parseFloat(s);
+  }
+  const ehSim = v => /^(s|sim|x|1|true|verdadeiro)$/.test(semAcento(v));
+  const ehNao = v => /^(n|nao|0|false|falso)$/.test(semAcento(v));
+  // só fotos em https (links do Google Drive viram endereço de imagem) ou arquivos do próprio site
+  function linkFoto(v) {
+    const s = String(v || "").trim();
+    if (!s) return "";
+    const drive = s.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/);
+    if (drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1000`;
+    if (/^https:\/\/[^\s"'<>]+$/i.test(s)) return s;
+    if (/^[\w\-./]+\.(jpe?g|png|webp|gif|avif)$/i.test(s) && !s.includes("..") && !s.startsWith("/")) return s;
+    return "";
+  }
+
+  function montarDaPlanilha(linhas) {
+    const cab = (linhas.shift() || []).map(semAcento);
+    const col = chave => cab.findIndex(chave);
+    const ix = {
+      ativo: col(h => h.startsWith("mostrar")),
+      nome: col(h => h.startsWith("nome")),
+      precoAntigo: col(h => h.startsWith("preco antigo")),
+      preco: col(h => h.startsWith("preco") && !h.startsWith("preco antigo")),
+      categoria: col(h => h.startsWith("categoria")),
+      material: col(h => h.startsWith("material")),
+      medidas: col(h => h.startsWith("medida")),
+      descricao: col(h => h.startsWith("descri")),
+      personalizavel: col(h => h.startsWith("personaliz")),
+      destaque: col(h => h.startsWith("destaque")),
+      foto: col(h => h.includes("foto")),
+      desenho: col(h => h.startsWith("desenho"))
+    };
+    if (ix.nome < 0 || ix.preco < 0) return null;
+    const pega = (l, k) => (ix[k] >= 0 ? String(l[ix[k]] || "").trim() : "");
+    const conhecidas = CATEGORIAS.slice();
+    const cats = [], ids = {}, prods = [];
+    for (const l of linhas) {
+      const nome = pega(l, "nome"), preco = numero(pega(l, "preco"));
+      if (!nome || !(preco > 0) || ehNao(pega(l, "ativo"))) continue;
+      const nomeCat = pega(l, "categoria") || "Outros";
+      let cat = cats.find(c => semAcento(c.nome) === semAcento(nomeCat));
+      if (!cat) {
+        cat = conhecidas.find(c => semAcento(c.nome) === semAcento(nomeCat)) || { id: slug(nomeCat), nome: nomeCat };
+        while (cats.some(c => c.id === cat.id)) cat = { id: cat.id + "-2", nome: cat.nome };
+        cats.push(cat);
+      }
+      let id = slug(nome);
+      if (ids[id]) { ids[id]++; id += "-" + ids[id]; } else ids[id] = 1;
+      const antigo = numero(pega(l, "precoAntigo"));
+      const desenho = semAcento(pega(l, "desenho"));
+      const p = {
+        id, nome, categoria: cat.id, preco: Math.round(preco * 100) / 100,
+        material: pega(l, "material"), medidas: pega(l, "medidas"), descricao: pega(l, "descricao"),
+        personalizavel: ehSim(pega(l, "personalizavel")), destaque: ehSim(pega(l, "destaque")),
+        foto: linkFoto(pega(l, "foto")), desenho: DESENHOS.includes(desenho) ? desenho : "placa"
+      };
+      if (antigo > p.preco) p.precoAntigo = Math.round(antigo * 100) / 100;
+      prods.push(p);
+    }
+    if (!prods.length) return null;
+    // categorias conhecidas na ordem de sempre; as novas vão no fim
+    cats.sort((a, b) => {
+      const ia = conhecidas.findIndex(c => c.id === a.id), ib = conhecidas.findIndex(c => c.id === b.id);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    });
+    return { cats, prods };
+  }
+
+  async function carregarPlanilha() {
+    if (!LOJA.planilhaId) return;
+    const ctrl = new AbortController();
+    const tempo = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(LOJA.planilhaId)}/gviz/tq?tqx=out:csv&sheet=Produtos&headers=1`;
+      const r = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: ctrl.signal });
+      if (!r.ok) throw new Error("planilha " + r.status);
+      const dados = montarDaPlanilha(lerCSV(await r.text()));
+      if (!dados) throw new Error("planilha vazia ou sem cabeçalho");
+      CATEGORIAS.splice(0, CATEGORIAS.length, ...dados.cats);
+      PRODUTOS.splice(0, PRODUTOS.length, ...dados.prods);
+    } catch (e) {
+      console.warn("Milla Laser: usando a lista do produtos.js (", e.message, ")");
+    } finally { clearTimeout(tempo); }
+  }
+
+  function montarMenus() {
+    $("#catNav").innerHTML = `<a href="#/todos" data-cat="todos">Todos</a>` + CATEGORIAS.map(c => `<a href="#/categoria/${esc(c.id)}" data-cat="${esc(c.id)}">${esc(c.nome)}</a>`).join("") + `<a href="#/sobre" data-cat="sobre">Como funciona</a>`;
+    $("#footCats").innerHTML = CATEGORIAS.map(c => `<li><a href="#/categoria/${esc(c.id)}">${esc(c.nome)}</a></li>`).join("");
+  }
+
   // ---------- início ----------
-  $("#catNav").innerHTML = `<a href="#/todos" data-cat="todos">Todos</a>` + CATEGORIAS.map(c => `<a href="#/categoria/${c.id}" data-cat="${c.id}">${c.nome}</a>`).join("") + `<a href="#/sobre" data-cat="sobre">Como funciona</a>`;
-  $("#footCats").innerHTML = CATEGORIAS.map(c => `<li><a href="#/categoria/${c.id}">${c.nome}</a></li>`).join("");
   $("#ano").textContent = new Date().getFullYear();
   const d = x => (x ? esc(x) : "a informar");
   $("#dadosEmpresa").innerHTML = `<p><strong>${esc(LOJA.nomeFantasia)}</strong> · Nome empresarial: ${d(LOJA.razaoSocial)} · CNPJ: ${d(LOJA.cnpj)} · Endereço: ${d(LOJA.endereco)} · E-mail: ${LOJA.email ? `<a href="mailto:${esc(LOJA.email)}">${esc(LOJA.email)}</a>` : "a informar"}${LOJA.whatsapp ? ` · WhatsApp: ${esc(LOJA.whatsapp)}` : ""}</p>`;
@@ -435,8 +552,15 @@
     zap.hidden = false;
   }
   $("#searchForm").onsubmit = e => { e.preventDefault(); const q = $("#searchInput").value.trim(); location.hash = q ? "#/busca/" + encodeURIComponent(q) : "#/todos"; };
-  window.addEventListener("hashchange", rota);
-  contar(); rota();
+  contar();
+  app.innerHTML = `<p class="carregando" role="status">Carregando produtos...</p>`;
+  carregarPlanilha().then(() => {
+    carrinho = carrinho.filter(i => prod(i.id) && i.qtd > 0);
+    salvar();
+    montarMenus();
+    window.addEventListener("hashchange", rota);
+    rota();
+  });
   const escolha = lerEscolha();
   if (!escolha) mostrarAviso(false);
   else if (escolha.analytics) carregarAnalytics();

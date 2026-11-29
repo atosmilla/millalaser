@@ -278,3 +278,6 @@ main:focus,h1[tabindex="-1"]:focus{outline:none}
   .btn-escuro{margin-left:0;margin-top:8px}
   .footer-grid{grid-template-columns:1fr}
 }
+
+/* carregando produtos da planilha */
+.carregando { padding: 60px 0; text-align: center; color: var(--cinza); }

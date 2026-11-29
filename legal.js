@@ -55,6 +55,8 @@ function paginaLegal(chave) {
       <h2>4. Com quem compartilhamos</h2>
       <ul>
         <li><strong>Hospedagem do site:</strong> o site fica hospedado no GitHub Pages (GitHub, Inc., Estados Unidos). Como acontece com qualquer site, o servidor da hospedagem recebe o endereço IP e dados técnicos do navegador de quem acessa, para entregar as páginas e manter a segurança. O site não envia a essa empresa os dados do formulário.</li>
+        <li><strong>Catálogo de produtos:</strong> a lista de produtos e preços fica numa planilha do Google Planilhas (Google LLC, Estados Unidos), que o site lê a cada visita. Para isso, o seu navegador busca a lista no Google, que recebe o endereço IP e dados técnicos do navegador. O site faz essa busca sem enviar cookies e sem informar de qual página você veio, e nunca envia ao Google os dados do formulário ou do carrinho.</li>
+        <li><strong>Fotos dos produtos:</strong> algumas fotos podem ser carregadas de serviços de armazenamento de imagens (como o Google Drive). Ao abrir a foto, o serviço recebe o endereço IP e dados técnicos do navegador, como em qualquer imagem da internet, e pode usar cookies próprios conforme a política dele. O site não informa a esses serviços de qual página você veio.</li>
         <li><strong>Empresa de pagamento</strong> (quando o pagamento online estiver ligado), apenas para processar o pagamento.</li>
         <li><strong>Transportadora ou serviço de entrega</strong>, apenas nome, telefone e endereço, quando houver envio.</li>
         <li><strong>Contabilidade e autoridades públicas</strong>, quando a lei exigir.</li>
@@ -62,7 +64,7 @@ function paginaLegal(chave) {
       <p><strong>WhatsApp:</strong> o botão de WhatsApp do site é apenas um link. Nada é enviado ao WhatsApp enquanto você navega. Se você clicar e conversar conosco por lá, a conversa também segue as regras de privacidade do WhatsApp (Meta).</p>
 
       <h2>5. Transferência internacional</h2>
-      <p>Por causa da hospedagem no GitHub, dados técnicos de acesso (como o endereço IP) podem ser tratados nos Estados Unidos. Essa transferência é feita nas hipóteses permitidas pelo art. 33 da LGPD.</p>
+      <p>Por causa da hospedagem no GitHub e do catálogo no Google Planilhas, dados técnicos de acesso (como o endereço IP) podem ser tratados nos Estados Unidos. Essa transferência é feita nas hipóteses permitidas pelo art. 33 da LGPD.</p>
 
       <h2>6. Por quanto tempo guardamos</h2>
       <ul>
@@ -104,7 +106,7 @@ function paginaLegal(chave) {
       <h2>2. Sobre os produtos</h2>
       <ul>
         <li>As peças são feitas sob encomenda, com corte e gravação a laser em MDF, compensado e outros materiais.</li>
-        <li>As imagens dos produtos são <strong>ilustrações</strong> para mostrar o modelo. A peça real pode ter pequenas diferenças.</li>
+        <li>As imagens dos produtos (desenhos ou fotos) servem para mostrar o modelo. A peça real pode ter pequenas diferenças.</li>
         <li>Madeira, MDF e compensado têm variações naturais de cor, veios e tonalidade, e a gravação a laser pode escurecer de forma diferente em cada chapa. Isso é próprio do material e não é defeito.</li>
         <li>As medidas informadas são aproximadas, com pequena variação de corte.</li>
       </ul>
@@ -170,6 +172,7 @@ function paginaLegal(chave) {
         <li>Nenhuma ferramenta de estatística de visitas (analytics).</li>
         <li>Nenhum cookie de publicidade, de redes sociais ou de rastreamento.</li>
         <li>Nenhum conteúdo de terceiros embutido (vídeos, mapas, fontes ou botões de redes sociais carregados de outros sites). O botão de WhatsApp é um link simples: só abre o WhatsApp se você clicar.</li>
+        <li>A lista de produtos é lida de uma planilha do Google sem enviar cookies. Se alguma foto de produto vier de um serviço de imagens (como o Google Drive), esse serviço pode usar cookies próprios, conforme a política de privacidade dele. Você pode bloquear cookies de terceiros nas configurações do navegador sem prejudicar a loja.</li>
       </ul>
       <p>A hospedagem (GitHub Pages) recebe o endereço IP de quem acessa para entregar as páginas, como acontece em qualquer site, mas não coloca cookies no seu navegador por meio deste site. Veja a <a href="#/privacidade">Política de Privacidade</a>.</p>
 
